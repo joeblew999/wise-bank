@@ -26,7 +26,7 @@ idiomatic_version_file_enable_tools = ["go"]
 # node powers the OpenAPI 3.1->3.0 normalize pipeline (downconvert + js-yaml).
 node = "latest"
 # restish turns the OpenAPI into a CLI where every Wise endpoint is a command (api:*).
-"go:github.com/rest-sh/restish" = "0.21.2"
+"go:github.com/rest-sh/restish" = "latest"
 # (fnox is a ubiquitous tool from the global mise config — not pinned per-repo.)
 
 [env]
