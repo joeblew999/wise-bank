@@ -1,7 +1,14 @@
+# ── NodeWarden: written by `mise run vault:standardize` (nodewarden repo) ──
+# wise-bank's secrets live in NodeWarden, the joeblew999 vault; only their names are here.
+#   provider "project" = folder "Projects/wise-bank"  (this project's own)
+# Add or change a value: mise run vault:set NAME   (in the nodewarden repo)
+# Commands that need them get them through fnox: fnox exec -- <command>
+# ──────────────────────────────────────────────────────────────────────────
+
 # fnox.toml — secrets contract for wise-bank
 #
-# Secret VALUES live once in the OS keychain (service "fnox"); this file only
-# NAMES them. The keychain item names are the cross-repo contract — don't rename
+# Secret VALUES live once in NodeWarden; this file only NAMES them. The item
+# names are the cross-repo contract — don't rename
 # without updating every consumer.
 #
 #   mise run secrets:open    # open the Wise pages to create the credentials
@@ -27,7 +34,7 @@ WISE_API_TOKEN = { provider = "project", value = "WISE_API_TOKEN" }
 
 # --- sandbox profile: Wise sandbox token (api.sandbox.transferwise.tech) ---
 # Use for write/SCA ops so you never touch the real account. Same env var name
-# (WISE_API_TOKEN) but a SEPARATE keychain item, so prod + sandbox don't collide.
+# (WISE_API_TOKEN) but a SEPARATE item, so prod + sandbox don't collide.
 # Store it: mise run secrets:set-sandbox
 [profiles.sandbox.secrets]
 WISE_API_TOKEN = { provider = "project", value = "WISE_SANDBOX_API_TOKEN" }
