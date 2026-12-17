@@ -8,7 +8,7 @@
 #   mcp:*      run Wise as MCP (openapi = whole API off the spec; go = hand-written)
 #   serve:*    web GUI dashboard
 #   cli:*      one-shot Wise calls via the Go CLI
-#   secrets:*  credentials (fnox + OS keychain)
+#   secrets:*  credentials (fnox + NodeWarden)
 #   spec:*     vendor + normalize the official OpenAPI
 #   build:*    compile the Go binaries
 #   test       run tests
@@ -74,7 +74,7 @@ description = "List every Wise API command restish generated from the spec"
 run = "restish wise --help"
 
 
-# ===================== secrets:  fnox + OS keychain ===========================
+# ===================== secrets:  fnox + NodeWarden ============================
 
 [tasks."secrets:open"]
 description = "Open the Wise pages where you create the API token / OAuth app"
@@ -106,9 +106,9 @@ description = "Show which Wise secrets are set (prod / sandbox / oauth) — valu
 run = "nu scripts/secrets-status.nu"
 
 [tasks."secrets:set"]
-description = "Open the Wise pages, then store WISE_API_TOKEN in the OS keychain (prompts)"
+description = "Open the Wise pages, then store WISE_API_TOKEN in NodeWarden (prompts)"
 depends = ["secrets:open"]
-run = "fnox set WISE_API_TOKEN -p keychain --profile wise"
+run = "mise run -q vault:set WISE_API_TOKEN"
 
 [tasks."secrets:set-sandbox"]
 description = "Open the Wise SANDBOX token page, then store WISE_SANDBOX_API_TOKEN (prompts)"
@@ -120,10 +120,8 @@ run = [
     print "     https://sandbox.transferwise.tech/your-account/integrations-and-tools/api-tokens";
     start "https://sandbox.transferwise.tech/register"
   ' ''',
-  # --key-name is REQUIRED: it writes the token to the WISE_SANDBOX_API_TOKEN keychain
-  # item. Without it, fnox set rewrites the mapping to value=WISE_API_TOKEN and
-  # OVERWRITES the production token in the keychain.
-  "fnox set WISE_API_TOKEN -p keychain --profile sandbox --key-name WISE_SANDBOX_API_TOKEN",
+  # Its own NodeWarden item, so it never overwrites the production token.
+  "mise run -q vault:set WISE_SANDBOX_API_TOKEN",
 ]
 
 [tasks."secrets:check"]
@@ -131,24 +129,24 @@ description = "Verify the wise secrets are configured"
 run = "fnox check --profile wise --no-defaults"
 
 [tasks."secrets:set-token"]
-description = "Store just WISE_API_TOKEN in the OS keychain (no browser)"
+description = "Store just WISE_API_TOKEN in NodeWarden (no browser)"
 hide = true
-run = "fnox set WISE_API_TOKEN -p keychain --profile wise"
+run = "mise run -q vault:set WISE_API_TOKEN"
 
 [tasks."secrets:set-oauth"]
 description = "OPTIONAL (partner/multi-user only): store WISE_CLIENT_ID + WISE_CLIENT_SECRET"
 run = [
-  "fnox set WISE_CLIENT_ID -p keychain --profile oauth",
-  "fnox set WISE_CLIENT_SECRET -p keychain --profile oauth",
+  "mise run -q vault:set WISE_CLIENT_ID",
+  "mise run -q vault:set WISE_CLIENT_SECRET",
 ]
 
 [tasks."secrets:list"]
-description = "List the wise secret names (values stay in the keychain)"
+description = "List the wise secret names (values stay in NodeWarden)"
 hide = true
 run = "fnox ls --profile wise --no-defaults"
 
 [tasks."secrets:doctor"]
-description = "fnox diagnostics (providers, keychain access, config)"
+description = "fnox diagnostics (providers, vault access, config)"
 hide = true
 run = "fnox doctor"
 
@@ -182,11 +180,11 @@ run = [
 ]
 
 [tasks.smoke]
-description = "Verify setup: tools, spec, restish config (offline — no keychain, no prompts)"
+description = "Verify setup: tools, spec, restish config (offline — no vault reads, no prompts)"
 run = "nu scripts/smoke.nu"
 
 [tasks."smoke:auth"]
-description = "Also verify live prod+sandbox auth (READS the keychain — macOS may prompt)"
+description = "Also verify live prod+sandbox auth (READS NodeWarden — needs mise run vault:unlock)"
 run = "nu scripts/smoke.nu --auth"
 
 [tasks.test]

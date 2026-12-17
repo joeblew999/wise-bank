@@ -1,9 +1,9 @@
 #!/usr/bin/env nu
 # Smoke-test the wise-bank setup.
 #   mise run smoke         -> structural only: tools, spec, restish config.
-#                             NO keychain reads, NO network, NO OS prompts. Fast.
+#                             NO vault reads, NO network, NO OS prompts. Fast.
 #   mise run smoke:auth    -> ALSO does live prod+sandbox auth (rate-get). This READS
-#                             the keychain, so macOS may prompt for access — opt-in only.
+#                             NodeWarden (needs mise run vault:unlock) — opt-in only.
 
 def main [--auth] {
   mut fails = 0
@@ -38,7 +38,7 @@ def main [--auth] {
 
   if $auth {
     print ""
-    print "[live auth]  (reads keychain — macOS may prompt; click Always Allow)"
+    print "[live auth]  (reads NodeWarden — if locked: mise run vault:unlock)"
     def authok [profile: string, api: string] {
       let r = (^fnox exec --profile $profile --no-defaults -- restish $api rate-get --source=USD --target=EUR -o json | complete)
       ($r.stdout | str contains '"rate"')
@@ -47,7 +47,7 @@ def main [--auth] {
     if not (chk (authok "sandbox" "wise-sandbox") "sandbox token     (mise run api:sandbox)") { $fails = $fails + 1 }
   } else {
     print ""
-    print "  (skipping live auth — run `mise run smoke:auth` to verify tokens; it reads the keychain)"
+    print "  (skipping live auth — run `mise run smoke:auth` to verify tokens; it reads NodeWarden)"
   }
 
   print ""

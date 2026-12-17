@@ -11,7 +11,7 @@ plus a hand-written Go SDK for embedding. All tooling and secrets run through
 
 ```bash
 mise install              # pinned tools: go, nushell, node, restish
-mise run secrets:set      # store your Wise API token in the OS keychain (hidden prompt)
+mise run secrets:set      # store your Wise API token in NodeWarden (hidden prompt)
 mise run secrets:status   # see which credentials are set (prod / sandbox / oauth)
 
 mise tasks                # list everything
@@ -64,9 +64,10 @@ func main() {
 
 `go get github.com/joeblew999/wise-bank`
 
-## Secrets (fnox + OS keychain)
+## Secrets (fnox + NodeWarden)
 
-Credentials live in the OS keychain, never in the repo or a `.env`. Tasks that hit
+Credentials live in NodeWarden, the joeblew999 vault (folder `Projects/wise-bank`),
+never in the repo or a `.env`. `fnox.toml` lists only their names. Tasks that hit
 the API run under `fnox exec`, which injects them at run time.
 
 ```bash

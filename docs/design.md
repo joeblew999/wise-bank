@@ -59,7 +59,7 @@ anyway.)
 ## Verify
 
 `mise run smoke` — tools, spec, restish config (offline, no prompts).
-`mise run smoke:auth` — also live prod+sandbox auth (reads keychain; opt-in).
+`mise run smoke:auth` — also live prod+sandbox auth (reads NodeWarden; opt-in).
 
 ## Decision log (so we can always revisit)
 

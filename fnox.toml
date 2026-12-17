@@ -12,7 +12,7 @@
 # without updating every consumer.
 #
 #   mise run secrets:open    # open the Wise pages to create the credentials
-#   mise run secrets:set     # store the API token in the keychain (prompts)
+#   mise run secrets:set     # store the API token in NodeWarden (prompts)
 #   mise run secrets:check   # verify what's configured
 #
 # Tasks that hit the Wise API run under `fnox exec`, which injects these as env.

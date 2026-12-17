@@ -1,5 +1,5 @@
 #!/usr/bin/env nu
-# Show which Wise secrets are present in the keychain — WITHOUT revealing values.
+# Show which Wise secrets are present in NodeWarden — WITHOUT revealing values.
 # Presence is tested via `fnox get` exit code; stdout (the value) is captured and
 # discarded, never printed. Run via: mise run secrets:status
 
@@ -9,7 +9,7 @@ def check [label: string, key: string, profile: string] {
   $"  ($mark)  ($label)"
 }
 
-print "Wise credentials (values stay in the OS keychain):"
+print "Wise credentials (values stay in NodeWarden; all missing? mise run vault:unlock):"
 print ""
 print "REQUIRED — production:"
 print (check "WISE_API_TOKEN            (mise run secrets:set)"          "WISE_API_TOKEN" "wise")

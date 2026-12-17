@@ -108,15 +108,16 @@ log, and `docs/reference/` for the spec.
 
 ## Authentication
 
-Secrets are managed by **fnox** (see `fnox.toml`) and stored in the OS keychain —
-never in the repo or a `.env`. Tasks that hit the API run under `fnox exec`, which
-injects the credentials at run time, scoped per profile (`wise` for the token,
-`oauth` for partner auth) with `--no-defaults` so they stay isolated from the
-global fnox config.
+Secrets are named in `fnox.toml` and their values live in **NodeWarden**, the
+joeblew999 vault (folder `Projects/wise-bank`) — never in the repo or a `.env`.
+Tasks that hit the API run under `fnox exec`, which injects the credentials at
+run time, scoped per profile (`wise` for the token, `oauth` for partner auth)
+with `--no-defaults` so they stay isolated from the global fnox config. To store
+or replace a value: `mise run vault:set NAME` (the `secrets:set*` tasks do this).
 
 ```bash
 mise run secrets:open       # open the Wise pages to create the credentials
-mise run secrets:set        # store WISE_API_TOKEN in the keychain (token auth)
+mise run secrets:set        # store WISE_API_TOKEN in NodeWarden (token auth)
 mise run secrets:set-oauth  # store WISE_CLIENT_ID + WISE_CLIENT_SECRET (OAuth)
 mise run secrets:check      # verify what's configured
 ```
